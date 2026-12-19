@@ -82,7 +82,8 @@ export default async function handler(req,res) {
     }
     return res.status(404).json({error:'找不到功能。'});
   } catch (e) {
-    return res.status(400).json({error:e.message==='共用行程庫尚未設定 Redis。' ? e.message :
+    const googleMessage=/^(Google 拒絕 API 金鑰，請確認 Vercel 的 GEMINI_API_KEY。|Google 拒絕存取，請確認 Gemini 專案的使用資格與計費狀態。|Google 找不到指定模型，請確認 GEMINI_MODEL 設定。|Google 查詢額度已用完或請求過多，請稍後確認額度。|Google 查詢失敗（HTTP \d{3}），請稍後重試。|連線 Google 逾時或失敗，請稍後重試。)$/.test(e.message);
+    return res.status(400).json({error:googleMessage || e.message==='共用行程庫尚未設定 Redis。' ? e.message :
       (['行程格式無效。','請填寫行程標題。','找不到此行程。','規劃條件無效。','AI 服務暫時無法使用。',
         '尚未設定 Google Gemini API 金鑰。','Google 查詢暫時無法使用。','請輸入目的地。','請輸入檢查項目。',
         '查詢結果格式無效。','清單格式無效。'].includes(e.message)?e.message:'服務暫時無法使用。')});
