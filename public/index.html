@@ -1,570 +1,596 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Global AI Travel｜互動小 UI 原型</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap');
-    :root {
-      --teal: #176b70;
-      --teal2: #23978b;
-      --bg: #f3f7f7;
-    }
-    body {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      background-color: var(--bg);
-      color: #173344;
-    }
-  </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Global AI Travel 全球 AI 智慧旅遊平台互動測試版">
+<title>Global AI Travel｜智慧旅遊規劃</title>
+<style>
+:root{--ink:#173344;--teal:#176b70;--teal2:#23978b;--bg:#f3f7f7;--card:#fff;--muted:#677b82;--line:#dce7e6;--gold:#c9851e;--ok:#157a5c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1160px;margin:auto;padding:22px}
+.hero{background:linear-gradient(120deg,#102e43,#176b70 70%,#25968b);color:#fff;border-radius:24px;padding:34px;position:relative;overflow:hidden}
+.hero:after{content:"✈";position:absolute;right:7%;top:15px;font-size:130px;opacity:.12}
+.brand{font-size:12px;letter-spacing:3px;font-weight:800;opacity:.85}
+.hero h1{font-size:clamp(28px,5vw,44px);margin:18px 0 8px}.hero p{max-width:640px;line-height:1.8;color:#e1eeee}
+.tag{display:inline-block;padding:7px 11px;border:1px solid #ffffff55;border-radius:99px;margin:12px 6px 0 0;font-size:12px}
+.nav{display:flex;gap:8px;overflow:auto;padding:18px 0 12px;position:sticky;top:0;background:var(--bg);z-index:10}
+.nav button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:11px 15px;white-space:nowrap;font-size:14px}
+.nav button.active,.primary{background:var(--teal)!important;color:#fff!important;border-color:var(--teal)!important}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin:0 0 16px;box-shadow:0 5px 20px #153a4210}
+.section{display:none}.section.active{display:block}
+.eyebrow{font-size:12px;letter-spacing:1.5px;color:var(--teal2);font-weight:800}
+.h2{font-size:23px;margin:7px 0}.h3{font-size:17px;margin:0 0 6px}
+.muted{color:var(--muted);font-size:14px;line-height:1.7}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);background:#fbfdfd;border-radius:10px;padding:11px 12px;color:var(--ink)}
+.field textarea{min-height:76px;resize:vertical}
+.primary,.outline,.mini{border-radius:11px;border:1px solid var(--line);font-weight:700}
+.primary{width:100%;margin-top:14px;padding:12px 17px}
+.outline{background:#fff;color:var(--ink);padding:10px 14px}
+.mini{background:#fff;color:var(--ink);padding:6px 10px;font-size:12px}
+.mini.accent{background:#eaf4f2;color:var(--teal);border-color:#bfe0dc}
+.mini.danger{color:#9f2d2d;border-color:#f0c9c9}
+.result{margin-top:18px}
+.day{border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0;background:#fcfefe}
+.dayhead{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.stop{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;flex-wrap:wrap}
+.stop:last-child{border-bottom:0}
+.stop-main{display:flex;gap:12px;align-items:flex-start;flex:1;min-width:240px}
+.stop-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.time{color:var(--teal2);font-weight:800;min-width:48px}
+.pill{display:inline-block;font-size:11px;border-radius:99px;padding:4px 9px;background:#eaf4f2;color:var(--teal);font-weight:700}
+.star{display:inline-block;font-size:12px;border-radius:99px;padding:3px 8px;background:#fff5e2;color:var(--gold);font-weight:800}
+.place-card{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.place-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.place-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.costs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.costbox{background:#f5f9f8;padding:14px;border-radius:12px}.costbox strong{display:block;font-size:20px;margin-top:6px}
+.bar{height:10px;background:#e7efee;border-radius:99px;overflow:hidden;margin:12px 0}.bar div{height:100%;background:var(--teal2);width:0}
+.check{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.check:last-child{border-bottom:0}
+.check input{accent-color:var(--teal);width:17px;height:17px;margin-top:2px}
+.immigration-box{border:1.5px solid #96c7c4;background:linear-gradient(180deg,#f2faf9,#ffffff);border-radius:16px;padding:20px;margin:16px 0}
+.immigration-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.feature{border:1px solid var(--line);border-radius:15px;padding:17px}
+.notice{padding:14px;background:#fff7e9;border:1px solid #f1dfbd;border-radius:12px;color:#795a2d;font-size:13px;line-height:1.7}
+.foot{text-align:center;color:var(--muted);font-size:12px;padding:25px 0}.small{font-size:12px;color:var(--muted)}
+@media(max-width:860px){.grid-3{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){.wrap{padding:14px}.hero{padding:25px 20px}.grid,.grid-3,.cards{grid-template-columns:1fr}.costs{grid-template-columns:1fr}.panel{padding:17px}.nav{margin:0 -14px;padding:12px 14px}.hero:after{right:0;font-size:90px}}
+</style>
 </head>
-<body class="min-h-screen antialiased">
-  <div class="mx-auto max-w-4xl px-3 py-5 sm:px-6">
-    <!-- 精簡頂部列 -->
-    <header class="rounded-2xl bg-gradient-to-r from-[#102e43] via-[#176b70] to-[#23978b] p-4 text-white shadow-sm sm:p-5">
-      <div class="flex flex-wrap items-center justify-between gap-3">
+<body><main class="wrap">
+<header class="hero">
+  <div class="brand">GLOBAL AI TRAVEL</div>
+  <h1>下一趟旅行，交給 AI 規劃。</h1>
+  <p>從具體店名與高星景點安排、Google Maps 導航，到預算分析、入出境準備與行李清單，讓旅行規劃更落地。</p>
+  <span class="tag">✦ Google Maps 連結</span>
+  <span class="tag">高星景點與餐廳池</span>
+  <span class="tag">入出境準備專區</span>
+</header>
+
+<nav class="nav" aria-label="網站功能">
+  <button class="active" data-tab="plan">✈ 行程規劃</button>
+  <button data-tab="budget">預算分析</button>
+  <button data-tab="rules">當地規範</button>
+  <button data-tab="packing">行李清單</button>
+  <button data-tab="discover">旅遊推薦</button>
+</nav>
+
+<section class="section active" id="plan">
+  <div class="panel">
+    <div class="eyebrow">PLAN YOUR TRIP</div>
+    <h2 class="h2">規劃你的旅程（具體店名＋Google Maps）</h2>
+    <p class="muted">每站皆顯示實際店名或地標、星級與 Google Maps 連結；右側或下方可隨時把高星景點、餐廳加入或替換進指定天數。</p>
+    <div class="grid" style="margin-top:18px">
+      <div class="field">
+        <label for="dest">目的地</label>
+        <select id="dest">
+          <option>東京</option><option>大阪</option><option>首爾</option><option>巴黎</option><option>台中</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="days">旅遊天數</label>
+        <select id="days"><option>2</option><option>3</option><option selected>5</option><option>7</option></select>
+      </div>
+      <div class="field">
+        <label for="budget">每人預算（TWD）</label>
+        <input id="budget" type="number" min="1000" value="30000">
+      </div>
+      <div class="field">
+        <label for="style">旅遊風格</label>
+        <select id="style">
+          <option>美食探索</option><option>文化景點</option><option>購物逛街</option><option>自然風景</option><option>綜合體驗</option>
+        </select>
+      </div>
+    </div>
+    <div class="field" style="margin-top:14px">
+      <label for="wishes">想去的具體店名或備註</label>
+      <textarea id="wishes" placeholder="例如：敘敘苑燒肉、藍瓶咖啡、澀谷 SKY……"></textarea>
+    </div>
+    <button class="primary" id="generate">✦ 產生具體行程表</button>
+
+    <div id="trip" class="result">
+      <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+      <div class="dayhead">
         <div>
-          <p class="text-[11px] font-extrabold tracking-[0.22em] text-teal-100/90">GLOBAL AI TRAVEL · MINI UI</p>
-          <h1 class="mt-0.5 text-xl font-bold sm:text-2xl">智慧旅遊互動測試小面板</h1>
+          <div class="eyebrow">YOUR ITINERARY</div>
+          <h2 class="h2" style="margin:2px 0">你的專屬行程</h2>
+          <p id="summary" class="muted" style="margin:0"></p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <label class="sr-only" for="destSelect">目的地</label>
-          <select id="destSelect" class="rounded-xl border border-white/25 bg-white/15 px-3 py-1.5 text-sm font-medium text-white backdrop-blur focus:outline-none">
-            <option class="text-slate-900" value="東京">東京</option>
-            <option class="text-slate-900" value="大阪">大阪</option>
-            <option class="text-slate-900" value="首爾">首爾</option>
-            <option class="text-slate-900" value="巴黎">巴黎</option>
-            <option class="text-slate-900" value="台中">台中</option>
-          </select>
-          <label class="sr-only" for="daysSelect">天數</label>
-          <select id="daysSelect" class="rounded-xl border border-white/25 bg-white/15 px-3 py-1.5 text-sm font-medium text-white backdrop-blur focus:outline-none">
-            <option class="text-slate-900" value="2">2 天</option>
-            <option class="text-slate-900" value="3" selected>3 天</option>
-            <option class="text-slate-900" value="4">4 天</option>
-            <option class="text-slate-900" value="5">5 天</option>
-          </select>
-          <button id="resetTripBtn" class="rounded-xl bg-white px-3 py-1.5 text-xs font-bold text-[#176b70] transition hover:bg-teal-50">
-            重排行程
-          </button>
+        <div class="stop-actions">
+          <label class="small">加入／替換目標天數：
+            <select id="targetDay" style="padding:6px 10px;border-radius:8px;border:1px solid var(--line)"></select>
+          </label>
+          <button class="outline" id="copy">複製行程文字</button>
         </div>
       </div>
-
-      <!-- 三個小面板分頁 -->
-      <nav class="mt-4 flex gap-1.5 overflow-x-auto pb-0.5" aria-label="互動面板切換">
-        <button data-panel="itinerary" class="tab-btn rounded-xl bg-white px-3.5 py-2 text-sm font-bold text-[#176b70] shadow-sm transition">
-          1. 行程規劃
-        </button>
-        <button data-panel="pool" class="tab-btn rounded-xl bg-white/15 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-white/25">
-          2. 星級景點與美食餐廳
-        </button>
-        <button data-panel="rules" class="tab-btn rounded-xl bg-white/15 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-white/25">
-          3. 當地規範 &amp; 入出境準備
-        </button>
-      </nav>
-    </header>
-
-    <!-- 狀態提示列（取代 alert） -->
-    <div id="toast" class="mt-3 hidden rounded-xl border border-teal-200 bg-teal-50 px-4 py-2.5 text-sm font-medium text-[#176b70]"></div>
-
-    <!-- 面板 1：行程規劃 -->
-    <section id="panel-itinerary" class="panel mt-4 space-y-4">
-      <div class="rounded-2xl border border-[#dce7e6] bg-white p-4 shadow-sm sm:p-5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-[#23978b]">ITINERARY</span>
-            <div id="dayTabs" class="flex flex-wrap gap-1.5"></div>
-          </div>
-          <button id="copyBtn" class="rounded-xl border border-[#dce7e6] bg-[#f3f7f7] px-3 py-1.5 text-xs font-bold text-[#173344] transition hover:bg-teal-50">
-            複製行程 + 地圖連結
-          </button>
-        </div>
-
-        <div id="dayStops" class="mt-4 divide-y divide-[#e8efef]"></div>
-      </div>
-    </section>
-
-    <!-- 面板 2：星級景點與美食餐廳 -->
-    <section id="panel-pool" class="panel mt-4 hidden space-y-4">
-      <div class="rounded-2xl border border-[#dce7e6] bg-white p-4 shadow-sm sm:p-5">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p class="text-xs font-bold uppercase tracking-wider text-[#23978b]">HIGH-RATED POOL</p>
-            <h2 class="text-lg font-bold text-[#173344]">星級景點與美食餐廳</h2>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="catFilter" class="rounded-xl border border-[#dce7e6] bg-[#fbfdfd] px-3 py-1.5 text-sm">
-              <option value="all">全部</option>
-              <option value="美食餐廳">美食餐廳</option>
-              <option value="星級景點">星級景點</option>
-            </select>
-            <select id="ratingFilter" class="rounded-xl border border-[#dce7e6] bg-[#fbfdfd] px-3 py-1.5 text-sm">
-              <option value="4.0">★ 4.0 以上</option>
-              <option value="4.4" selected>★ 4.4 以上</option>
-              <option value="4.6">★ 4.6 以上</option>
-            </select>
-            <select id="poolTargetDay" class="rounded-xl border border-teal-200 bg-teal-50 px-3 py-1.5 text-sm font-semibold text-[#176b70]"></select>
-          </div>
-        </div>
-
-        <!-- 自訂新增表單 -->
-        <form id="addPlaceForm" class="mt-4 grid gap-2 rounded-xl bg-[#f3f7f7] p-3 sm:grid-cols-5">
-          <input id="newName" required placeholder="店名或景點（如：敘敘苑）" class="rounded-lg border border-[#dce7e6] bg-white px-3 py-2 text-sm sm:col-span-2">
-          <select id="newCat" class="rounded-lg border border-[#dce7e6] bg-white px-2.5 py-2 text-sm">
-            <option value="美食餐廳">美食餐廳</option>
-            <option value="星級景點">星級景點</option>
-          </select>
-          <input id="newRating" type="number" step="0.1" min="3.0" max="5.0" value="4.7" class="rounded-lg border border-[#dce7e6] bg-white px-2.5 py-2 text-sm">
-          <button type="submit" class="rounded-lg bg-[#176b70] px-3 py-2 text-sm font-bold text-white transition hover:bg-[#23978b]">
-            + 加入清單
-          </button>
-          <input id="newNote" placeholder="備註／區域（選填）" class="rounded-lg border border-[#dce7e6] bg-white px-3 py-2 text-sm sm:col-span-5">
-        </form>
-
-        <div id="poolGrid" class="mt-4 grid gap-3 sm:grid-cols-2"></div>
-      </div>
-    </section>
-
-    <!-- 面板 3：當地規範 & 入出境準備 -->
-    <section id="panel-rules" class="panel mt-4 hidden space-y-4">
-      <div class="rounded-2xl border border-[#dce7e6] bg-white p-4 shadow-sm sm:p-5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <p class="text-xs font-bold uppercase tracking-wider text-[#23978b]">LOCAL RULES</p>
-            <h2 class="text-lg font-bold text-[#173344]">當地規範重點</h2>
-          </div>
-          <select id="countrySelect" class="rounded-xl border border-[#dce7e6] bg-[#fbfdfd] px-3 py-1.5 text-sm">
-            <option value="日本">日本</option>
-            <option value="韓國">韓國</option>
-            <option value="法國">法國</option>
-            <option value="台灣">台灣</option>
-          </select>
-        </div>
-        <ul id="rulesList" class="mt-3 space-y-2 text-sm text-[#173344]"></ul>
-      </div>
-
-      <!-- 獨立留白的「入境出境須注意與準備」區塊 -->
-      <div class="rounded-2xl border-2 border-[#23978b]/60 bg-gradient-to-b from-[#eef8f7] to-white p-4 shadow-sm sm:p-5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <span class="inline-block rounded-full bg-[#176b70] px-2.5 py-0.5 text-[11px] font-bold text-white">獨立準備區</span>
-            <h3 class="mt-1.5 text-lg font-bold text-[#173344]">入境出境須注意與準備</h3>
-          </div>
-          <span id="immCounter" class="rounded-full border border-teal-200 bg-white px-3 py-1 text-xs font-bold text-[#176b70]">0 / 0 已完成</span>
-        </div>
-        <div id="immChecklist" class="mt-3 divide-y divide-teal-900/10"></div>
-      </div>
-    </section>
+      <div id="daysout"></div>
+    </div>
   </div>
 
-  <script>
-    const STORAGE_KEY = 'gat_mini_ui_v1';
+  <div class="panel">
+    <div class="dayhead">
+      <div>
+        <div class="eyebrow">HIGH-RATED PICKS</div>
+        <h2 class="h2" style="margin:2px 0">星級景點與美食餐廳</h2>
+        <p class="muted" style="margin:0">看到想去的地點，可直接「加入該天」或「替換該天最後一站」，也能自訂新增店家。</p>
+      </div>
+      <div class="stop-actions">
+        <select id="placeType" style="padding:8px 10px;border-radius:10px;border:1px solid var(--line)">
+          <option value="all">全部類別</option>
+          <option value="美食餐廳">美食餐廳</option>
+          <option value="星級景點">星級景點</option>
+        </select>
+        <select id="minStar" style="padding:8px 10px;border-radius:10px;border:1px solid var(--line)">
+          <option value="4.0">★ 4.0 以上</option>
+          <option value="4.4" selected>★ 4.4 以上</option>
+          <option value="4.6">★ 4.6 以上</option>
+        </select>
+      </div>
+    </div>
 
-    const CATALOG = {
-      東京: [
-        { id: 'tk-1', name: '淺草寺雷門', category: '星級景點', rating: 4.7, time: '09:00', note: '台東區・仲見世通與傳統參道' },
-        { id: 'tk-2', name: '築地場外市場 狐狸屋', category: '美食餐廳', rating: 4.5, time: '11:00', note: '築地・牛丼與現烤海鮮串' },
-        { id: 'tk-3', name: 'SHIBUYA SKY', category: '星級景點', rating: 4.8, time: '16:30', note: '澀谷・高空露天展望台（建議預約）' },
-        { id: 'tk-4', name: '一蘭拉麵 阿美橫丁店', category: '美食餐廳', rating: 4.4, time: '19:00', note: '上野・豚骨拉麵宵夜' }
-      ],
-      大阪: [
-        { id: 'os-1', name: '大阪城天守閣', category: '星級景點', rating: 4.6, time: '09:30', note: '中央區・歷史城郭與公園' },
-        { id: 'os-2', name: '黑門市場', category: '美食餐廳', rating: 4.4, time: '12:00', note: '日本橋・生魚片與章魚燒' },
-        { id: 'os-3', name: '美津の大阪燒', category: '美食餐廳', rating: 4.5, time: '18:00', note: '千日前・山藥燒人氣店' },
-        { id: 'os-4', name: '梅田藍天大廈 空中庭園', category: '星級景點', rating: 4.6, time: '20:00', note: '北區・夜景展望台' }
-      ],
-      首爾: [
-        { id: 'se-1', name: '景福宮', category: '星級景點', rating: 4.7, time: '09:30', note: '鐘路區・守門將交接儀式' },
-        { id: 'se-2', name: '明洞餃子 本店', category: '美食餐廳', rating: 4.4, time: '12:30', note: '明洞・刀削麵與鮮肉餃' },
-        { id: 'se-3', name: '廣藏市場 順熙家綠豆煎餅', category: '美食餐廳', rating: 4.5, time: '16:00', note: '鐘路5街・傳統小吃街' },
-        { id: 'se-4', name: 'N首爾塔', category: '星級景點', rating: 4.6, time: '19:00', note: '南山・首爾市景' }
-      ],
-      巴黎: [
-        { id: 'pa-1', name: '羅浮宮博物館', category: '星級景點', rating: 4.8, time: '09:30', note: '第1區・需提前預約時段' },
-        { id: 'pa-2', name: 'Angelina Paris', category: '美食餐廳', rating: 4.5, time: '14:30', note: '里沃利街・熱巧克力與蒙布朗' },
-        { id: 'pa-3', name: '艾菲爾鐵塔', category: '星級景點', rating: 4.7, time: '17:30', note: '第7區・戰神廣場拍照' },
-        { id: 'pa-4', name: "Le Relais de l'Entrecôte", category: '美食餐廳', rating: 4.5, time: '20:00', note: '聖傑曼・法式牛排薯條' }
-      ],
-      台中: [
-        { id: 'tc-1', name: '台中第二市場 王菜頭粿糯米腸', category: '美食餐廳', rating: 4.4, time: '09:30', note: '中區・傳統早午餐' },
-        { id: 'tc-2', name: '台中國家歌劇院', category: '星級景點', rating: 4.7, time: '13:30', note: '西屯區・曲牆建築與空中花園' },
-        { id: 'tc-3', name: '審計新村', category: '星級景點', rating: 4.4, time: '16:00', note: '西區・文創聚落' },
-        { id: 'tc-4', name: '屋馬燒肉 中港店', category: '美食餐廳', rating: 4.6, time: '19:00', note: '西屯區・人氣燒肉' }
-      ]
-    };
+    <div class="grid" style="margin:14px 0">
+      <div class="field"><label for="customName">自訂新增店名／景點</label><input id="customName" placeholder="例如：AFURI 惠比壽"></div>
+      <div class="field"><label for="customCat">類別</label><select id="customCat"><option>美食餐廳</option><option>星級景點</option></select></div>
+      <div class="field"><label for="customRating">星級（3.0 - 5.0）</label><input id="customRating" type="number" step="0.1" min="3" max="5" value="4.7"></div>
+      <div class="field"><label for="customArea">區域／備註</label><input id="customArea" placeholder="例如：澀谷區・柚子鹽拉麵"></div>
+    </div>
+    <button class="outline" id="addCustomPlace">+ 新增到高星清單並可隨時加入行程</button>
 
-    const RULES_BY_COUNTRY = {
-      日本: [
-        '護照效期與 Visit Japan Web 入境申報建議提前完成並截圖。',
-        '肉類、新鮮蔬果、部分植物與非處方藥品有嚴格檢疫限制。',
-        '免稅商品需依規定包裝，離境前勿拆封使用。'
-      ],
-      韓國: [
-        '依國籍確認電子旅行許可／入境卡與海關申報要求。',
-        '肉製品、香腸、乳製品與特定蔬果禁止攜帶入境。',
-        '退稅單據需保留至機場核章或自助退稅機辦理。'
-      ],
-      法國: [
-        '確認申根區停留天數、住宿證明與旅遊保險文件。',
-        '大額現金或高價物品留意海關申報門檻。',
-        '熱門博物館與鐵塔多數需提前預約時段。'
-      ],
-      台灣: [
-        '確認入出境證件、免簽或居留資格與申報規定。',
-        '豬肉製品、動植物與未申報現金有高額罰則。',
-        '行動電源須隨身攜帶並符合 Wh 容量規範。'
-      ]
-    };
+    <div class="grid-3" id="placePool" style="margin-top:16px"></div>
+  </div>
+</section>
 
-    const IMMIGRATION_CHECKLIST = [
-      { id: 'passport', label: '護照效期查核與個資頁離線備份', sub: '出境前確認效期門檻，手機與雲端各存一份。' },
-      { id: 'entryForm', label: '入境申報表 / QR Code / 簽證或 ETA', sub: '出發前 72 小時內填寫官方電子表單。' },
-      { id: 'customs', label: '海關與檢疫違禁品再次確認', sub: '肉乾、含肉泡麵、種子、蔬果與管制藥品不夾帶。' },
-      { id: 'cabinBag', label: '隨身行李液體（100ml）與鋰電池規範', sub: '行動電源不可託運，電極需妥善防護。' },
-      { id: 'exitTax', label: '出境退稅單據與外幣申報準備', sub: '保留免稅收據與消費明細，預留機場排隊時間。' }
-    ];
+<section class="section" id="budget">
+  <div class="panel">
+    <div class="eyebrow">SMART BUDGET</div>
+    <h2 class="h2">旅遊預算分析</h2>
+    <p class="muted">自行調整各項花費，立即查看預算使用情況。</p>
+    <div class="field" style="margin:18px 0"><label>總預算（TWD）</label><input id="total" type="number" value="30000" min="0"></div>
+    <div class="grid" id="costinputs">
+      <div class="field"><label>機票</label><input type="number" data-cost="flight" value="9000"></div>
+      <div class="field"><label>住宿</label><input type="number" data-cost="hotel" value="8000"></div>
+      <div class="field"><label>餐飲</label><input type="number" data-cost="food" value="5000"></div>
+      <div class="field"><label>交通</label><input type="number" data-cost="transport" value="2500"></div>
+      <div class="field"><label>門票活動</label><input type="number" data-cost="tickets" value="2500"></div>
+      <div class="field"><label>其他</label><input type="number" data-cost="other" value="1500"></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="costs">
+      <div class="costbox"><span class="small">預估總花費</span><strong id="spent">NT$28,500</strong></div>
+      <div class="costbox"><span class="small">預算使用率</span><strong id="rate">95%</strong></div>
+      <div class="costbox"><span class="small">剩餘預算</span><strong id="left">NT$1,500</strong></div>
+    </div>
+    <div class="bar"><div id="bar"></div></div>
+    <p id="budgetmsg" class="muted"></p>
+    <div id="breakdown"></div>
+  </div>
+</section>
 
-    const DEST_TO_COUNTRY = { 東京: '日本', 大阪: '日本', 首爾: '韓國', 巴黎: '法國', 台中: '台灣' };
+<section class="section" id="rules">
+  <div class="panel">
+    <div class="eyebrow">TRAVEL SMART</div>
+    <h2 class="h2">當地規範查詢</h2>
+    <p class="muted">出發前先了解入境、海關、檢疫及當地旅遊注意事項。</p>
+    <div class="field" style="margin-top:16px">
+      <label>選擇目的地</label>
+      <select id="country"><option>日本</option><option>韓國</option><option>法國</option><option>台灣</option></select>
+    </div>
+    <button class="primary" id="rulesbtn">查看目的地注意事項</button>
+    <div id="rulesout" style="margin-top:18px"></div>
+  </div>
 
-    let state = {
-      dest: '東京',
-      days: 3,
-      activeDay: 1,
-      itinerary: [],
-      customPlaces: {},
-      immChecked: {}
-    };
+  <div class="immigration-box" id="immigrationPrep">
+    <div class="immigration-head">
+      <div>
+        <div class="eyebrow">ENTRY &amp; EXIT CHECKLIST</div>
+        <h2 class="h2" style="margin:2px 0">入境出境須注意與準備</h2>
+        <p class="muted" style="margin:0">獨立查核區：出發前 72 小時與機場通關前逐項確認，勾選狀態會自動保留。</p>
+      </div>
+      <span class="pill" id="immProgress">0 / 0 已準備</span>
+    </div>
+    <div id="immList"></div>
+  </div>
 
-    const $ = (s) => document.querySelector(s);
-    const $$ = (s) => [...document.querySelectorAll(s)];
+  <div class="notice">重要提醒：此處為測試用的一般性資訊，不是即時官方規定。正式出發前，請依旅客國籍、護照、旅行日期與攜帶物品，查閱目的地政府、海關、檢疫機關及航空公司最新公告。</div>
+</section>
 
-    function showToast(msg) {
-      const el = $('#toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.add('hidden'), 2600);
-    }
+<section class="section" id="packing">
+  <div class="panel">
+    <div class="eyebrow">PACKING ASSISTANT</div>
+    <h2 class="h2">智慧行李清單</h2>
+    <p class="muted">依目的地與天數建立清單，勾選已準備好的物品。</p>
+    <div class="grid" style="margin-top:16px">
+      <div class="field"><label>目的地</label><select id="packdest"><option>日本</option><option>韓國</option><option>法國</option><option>台灣</option></select></div>
+      <div class="field"><label>旅遊天數</label><select id="packdays"><option>3</option><option selected>5</option><option>7</option><option>10</option></select></div>
+    </div>
+    <button class="primary" id="makepack">產生我的行李清單</button>
+  </div>
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;gap:10px"><strong>出發前檢查</strong><span class="pill" id="progress">0 / 0 已完成</span></div>
+    <div id="packlist"></div>
+  </div>
+  <div class="notice">液體、電池、藥品及特殊物品可能有攜帶限制。請依出發機場、航空公司及目的地規定確認。</div>
+</section>
 
-    function mapsUrl(name, dest) {
-      return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${name} ${dest}`);
-    }
+<section class="section" id="discover">
+  <div class="panel">
+    <div class="eyebrow">DISCOVER MORE</div>
+    <h2 class="h2">旅遊推薦與商家合作</h2>
+    <p class="muted">依旅客目的地、偏好及預算探索住宿、美食、景點與旅遊服務。以下為商業模式展示，不是真實商家名單。</p>
+  </div>
+  <div class="cards">
+    <div class="feature"><div class="ico">🏨</div><h3 class="h3">住宿推薦</h3><p class="muted">依景點距離、預算、評價與交通便利性探索住宿。</p><span class="pill">合作類型示意</span></div>
+    <div class="feature"><div class="ico">🍜</div><h3 class="h3">在地美食</h3><p class="muted">推薦具體名店、餐廳與符合預算的用餐選擇。</p><span class="pill">合作類型示意</span></div>
+    <div class="feature"><div class="ico">🎟️</div><h3 class="h3">景點與體驗</h3><p class="muted">探索門票、交通票券、導覽及當地體驗。</p><span class="pill">合作類型示意</span></div>
+    <div class="feature"><div class="ico">📶</div><h3 class="h3">eSIM 與旅遊服務</h3><p class="muted">依目的地尋找網路、接送及其他旅行服務。</p><span class="pill">合作類型示意</span></div>
+  </div>
+</section>
 
-    function getPlaces(dest) {
-      return [...(CATALOG[dest] || CATALOG.東京), ...(state.customPlaces[dest] || [])];
-    }
+<footer class="foot">GLOBAL AI TRAVEL · INTERACTIVE TEST VERSION<br>僅供概念測試，不提供即時訂票、付款或官方法律判定。</footer>
+</main>
 
-    function save() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
-    }
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const STORAGE_KEY = 'gat_v2_state';
 
-    function load() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) state = { ...state, ...JSON.parse(raw) };
-      } catch (_) {}
-    }
+const CATALOG = {
+  東京: [
+    { id:'tk1', name:'淺草寺雷門', category:'星級景點', rating:4.7, area:'台東區・東京最古老寺院', time:'09:00', cost:0 },
+    { id:'tk2', name:'東京晴空塔', category:'星級景點', rating:4.6, area:'墨田區・展望台與商場', time:'13:00', cost:780 },
+    { id:'tk3', name:'上野恩賜公園', category:'星級景點', rating:4.5, area:'台東區・美術館與散步', time:'16:00', cost:0 },
+    { id:'tk4', name:'一蘭拉麵 阿美橫丁店', category:'美食餐廳', rating:4.4, area:'上野・豚骨拉麵', time:'18:30', cost:320 },
+    { id:'tk5', name:'築地場外市場 狐狸屋', category:'美食餐廳', rating:4.5, area:'築地・牛丼與海鮮', time:'10:30', cost:450 },
+    { id:'tk6', name:'SHIBUYA SKY', category:'星級景點', rating:4.8, area:'澀谷・高空露天展望台', time:'17:00', cost:650 }
+  ],
+  大阪: [
+    { id:'os1', name:'大阪城天守閣', category:'星級景點', rating:4.6, area:'中央區・歷史地標', time:'09:00', cost:200 },
+    { id:'os2', name:'黑門市場', category:'美食餐廳', rating:4.4, area:'日本橋・海鮮與串燒', time:'11:30', cost:550 },
+    { id:'os3', name:'道頓堀 固力果看板', category:'星級景點', rating:4.6, area:'難波・運河商圈', time:'15:00', cost:0 },
+    { id:'os4', name:'美津の大阪燒', category:'美食餐廳', rating:4.5, area:'千日前・排隊大阪燒', time:'18:30', cost:480 },
+    { id:'os5', name:'梅田藍天大廈 空中庭園', category:'星級景點', rating:4.6, area:'北區・夜景展望台', time:'19:30', cost:420 }
+  ],
+  首爾: [
+    { id:'se1', name:'景福宮', category:'星級景點', rating:4.7, area:'鐘路區・朝鮮王宮', time:'09:00', cost:100 },
+    { id:'se2', name:'北村韓屋村', category:'星級景點', rating:4.5, area:'鐘路區・傳統韓屋巷弄', time:'11:30', cost:0 },
+    { id:'se3', name:'明洞餃子 本店', category:'美食餐廳', rating:4.4, area:'明洞・刀削麵與餃子', time:'14:00', cost:320 },
+    { id:'se4', name:'N首爾塔', category:'星級景點', rating:4.6, area:'南山・首爾全景', time:'18:30', cost:450 }
+  ],
+  巴黎: [
+    { id:'pa1', name:'羅浮宮博物館', category:'星級景點', rating:4.8, area:'第1區・藝術殿堂', time:'09:30', cost:920 },
+    { id:'pa2', name:'杜樂麗花園', category:'星級景點', rating:4.6, area:'第1區・中央散步道', time:'12:30', cost:0 },
+    { id:'pa3', name:'艾菲爾鐵塔', category:'星級景點', rating:4.7, area:'第7區・戰神廣場', time:'16:00', cost:1150 },
+    { id:'pa4', name:'Le Relais de l\'Entrecôte', category:'美食餐廳', rating:4.5, area:'聖傑曼・法式牛排薯條', time:'19:30', cost:1500 }
+  ],
+  台中: [
+    { id:'tc1', name:'台中國家歌劇院', category:'星級景點', rating:4.7, area:'西屯區・曲牆建築', time:'10:00', cost:0 },
+    { id:'tc2', name:'台中第二市場 王菜頭粿糯米腸', category:'美食餐廳', rating:4.4, area:'中區・傳統早午餐', time:'09:30', cost:180 },
+    { id:'tc3', name:'審計新村', category:'星級景點', rating:4.4, area:'西區・文創聚落', time:'15:00', cost:0 },
+    { id:'tc4', name:'屋馬燒肉 中港店', category:'美食餐廳', rating:4.6, area:'西屯區・人氣燒肉', time:'18:30', cost:1200 }
+  ]
+};
 
-    function generateItinerary(dest, daysCount) {
-      const pool = getPlaces(dest);
-      const result = [];
-      for (let d = 1; d <= daysCount; d++) {
-        const picks = [0, 1, 2].map((offset) => {
-          const base = pool[(d - 1 + offset) % pool.length];
-          return {
-            uid: `${d}-${base.id}-${Math.random().toString(36).slice(2, 6)}`,
-            time: base.time,
-            name: base.name,
-            category: base.category,
-            rating: base.rating,
-            note: base.note
-          };
-        });
-        result.push({ day: d, stops: picks });
-      }
-      state.itinerary = result;
-      state.activeDay = 1;
-      save();
-    }
+const RULES = {
+  日本:['護照效期建議充足並確認入境申報（Visit Japan Web）','肉類、水果、部分植物與非處方藥品有嚴格限制','免稅商品須依規定包裝，離境前勿拆封使用','電車內避免通話、排隊動線依標示前進'],
+  韓國:['依國籍確認電子旅行許可／入境卡與海關申報','肉製品、香腸、乳製品與特定蔬果禁止攜帶','地鐵與公車注意優先席與大型行李規範','退稅單據需保留至機場核章或退稅機辦理'],
+  法國:['確認申根區停留天數、住宿證明與保險文件','大額現金或高價物品留意海關申報門檻','熱門博物館與鐵塔多數需提前線上預約時段','巴黎地鐵與車站留意扒手，隨身包放前方'],
+  台灣:['確認入出境證件、居留或免簽資格','豬肉製品、動植物與未申報現金有高額罰則','行動電源與鋰電池須隨身攜帶並符合 Wh 限制','國家公園與部分步道需提前申請入園或入山']
+};
 
-    function esc(v) {
-      return String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    }
+const IMM_ITEMS = [
+  { id:'imm1', title:'護照效期與影本／雲端備份', note:'出境前確認效期是否符合目的地門檻，並拍下個資頁備份。' },
+  { id:'imm2', title:'入境申報表 / QR Code / 簽證或 ETA', note:'出發前 72 小時內填寫官方電子申報，截圖離線備用。' },
+  { id:'imm3', title:'海關與檢疫違禁品確認', note:'肉乾、含肉泡麵、新鮮蔬果、種子與部分藥品切勿夾帶。' },
+  { id:'imm4', title:'機票、回程證明與住宿憑證', note:'轉機或海關抽查時可快速出示電子檔或紙本。' },
+  { id:'imm5', title:'隨身行李限制（液體／鋰電池／剪刀）', note:'單瓶液體多數上限 100ml；行動電源不可託運，需標示清楚。' },
+  { id:'imm6', title:'出境退稅與外幣申報準備', note:'保留免稅單據與消費明細，大額現鈔依各國門檻申報。' }
+];
 
-    function renderDayTabs() {
-      const box = $('#dayTabs');
-      box.innerHTML = state.itinerary.map((d) => {
-        const active = d.day === state.activeDay;
-        return `<button data-day="${d.day}" class="day-tab rounded-lg px-3 py-1 text-xs font-bold transition ${active ? 'bg-[#176b70] text-white' : 'bg-[#f3f7f7] text-[#173344] hover:bg-teal-50'}">Day ${d.day}</button>`;
-      }).join('');
+const BASE_PACK = [
+  '護照與簽證／入境文件','機票及住宿確認資料','手機與充電器','行動電源（隨身攜帶）',
+  '常用個人藥品','錢包、支付卡與少量現金','換洗衣物','個人盥洗用品',
+  '舒適步行鞋','雨具或折疊傘','耳機','旅行保險資料'
+];
 
-      $$('.day-tab').forEach((btn) => {
-        btn.onclick = () => {
-          state.activeDay = Number(btn.dataset.day);
-          save();
-          renderItinerary();
-        };
-      });
+let state = {
+  dest: '東京',
+  days: 5,
+  budget: 30000,
+  style: '美食探索',
+  wishes: '',
+  itinerary: [],
+  customPlaces: {},
+  immChecked: {},
+  packChecked: {}
+};
 
-      $('#poolTargetDay').innerHTML = state.itinerary.map((d) => `<option value="${d.day}">目標：Day ${d.day}</option>`).join('');
-      $('#poolTargetDay').value = String(state.activeDay);
-    }
+function mapsUrl(name, dest) {
+  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${name} ${dest}`);
+}
 
-    function renderItinerary() {
-      renderDayTabs();
-      const dayObj = state.itinerary.find((d) => d.day === state.activeDay) || state.itinerary[0];
-      const container = $('#dayStops');
-      if (!dayObj || !dayObj.stops.length) {
-        container.innerHTML = '<p class="py-6 text-center text-sm text-slate-500">這天還沒有景點，請到「星級景點與美食餐廳」加入。</p>';
-        return;
-      }
+function getPlacesForDest(dest) {
+  return [...(CATALOG[dest] || CATALOG.東京), ...(state.customPlaces[dest] || [])];
+}
 
-      container.innerHTML = dayObj.stops.map((stop, idx) => `
-        <div class="flex flex-col justify-between gap-3 py-3 sm:flex-row sm:items-center">
-          <div class="flex items-start gap-3">
-            <span class="rounded-lg bg-teal-50 px-2.5 py-1 text-xs font-extrabold text-[#176b70]">${esc(stop.time)}</span>
-            <div>
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="font-bold text-[#173344]">${esc(stop.name)}</span>
-                <span class="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700">★ ${Number(stop.rating).toFixed(1)}</span>
-                <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">${esc(stop.category)}</span>
-              </div>
-              <p class="mt-0.5 text-xs text-slate-500">${esc(stop.note)}</p>
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <a href="${mapsUrl(stop.name, state.dest)}" target="_blank" rel="noopener" class="rounded-lg border border-teal-200 bg-teal-50 px-2.5 py-1 text-xs font-bold text-[#176b70] hover:bg-teal-100">Google Maps</a>
-            <button data-move="-1" data-idx="${idx}" class="move-btn rounded-lg border border-[#dce7e6] px-2 py-1 text-xs font-bold disabled:opacity-35" ${idx === 0 ? 'disabled' : ''}>↑</button>
-            <button data-move="1" data-idx="${idx}" class="move-btn rounded-lg border border-[#dce7e6] px-2 py-1 text-xs font-bold disabled:opacity-35" ${idx === dayObj.stops.length - 1 ? 'disabled' : ''}>↓</button>
-            <button data-idx="${idx}" class="del-btn rounded-lg border border-rose-200 px-2 py-1 text-xs font-bold text-rose-700 hover:bg-rose-50">移除</button>
-          </div>
-        </div>
-      `).join('');
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+}
 
-      $$('.move-btn').forEach((btn) => {
-        btn.onclick = () => {
-          const idx = Number(btn.dataset.idx);
-          const delta = Number(btn.dataset.move);
-          const target = idx + delta;
-          if (target < 0 || target >= dayObj.stops.length) return;
-          [dayObj.stops[idx], dayObj.stops[target]] = [dayObj.stops[target], dayObj.stops[idx]];
-          save();
-          renderItinerary();
-        };
-      });
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) state = { ...state, ...JSON.parse(raw) };
+  } catch (_) {}
+}
 
-      $$('.del-btn').forEach((btn) => {
-        btn.onclick = () => {
-          dayObj.stops.splice(Number(btn.dataset.idx), 1);
-          save();
-          renderItinerary();
-          showToast('已移除該站行程');
-        };
-      });
-    }
-
-    function renderPool() {
-      const cat = $('#catFilter').value;
-      const minRating = Number($('#ratingFilter').value) || 0;
-      const items = getPlaces(state.dest).filter((p) => (cat === 'all' || p.category === cat) && p.rating >= minRating);
-      const dayObj = state.itinerary.find((d) => d.day === Number($('#poolTargetDay').value)) || state.itinerary[0];
-      const replaceOptions = (dayObj?.stops || []).map((s, i) => `<option value="${i}">替換：${esc(s.name)}</option>`).join('');
-
-      $('#poolGrid').innerHTML = items.map((p) => `
-        <div class="flex flex-col justify-between gap-3 rounded-xl border border-[#dce7e6] bg-[#fcfefe] p-3.5">
-          <div>
-            <div class="flex items-start justify-between gap-2">
-              <h3 class="font-bold text-[#173344]">${esc(p.name)}</h3>
-              <span class="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-700">★ ${Number(p.rating).toFixed(1)}</span>
-            </div>
-            <p class="mt-1 text-xs text-slate-500"><span class="font-semibold text-[#176b70]">${esc(p.category)}</span> · ${esc(p.note)}</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button data-id="${esc(p.id)}" class="append-btn rounded-lg bg-[#176b70] px-2.5 py-1 text-xs font-bold text-white hover:bg-[#23978b]">加入該天</button>
-            ${replaceOptions ? `
-              <select data-id="${esc(p.id)}" class="replace-sel rounded-lg border border-[#dce7e6] bg-white px-2 py-1 text-xs">
-                <option value="">選擇替換一站…</option>
-                ${replaceOptions}
-              </select>
-            ` : ''}
-            <a href="${mapsUrl(p.name, state.dest)}" target="_blank" rel="noopener" class="rounded-lg border border-[#dce7e6] bg-white px-2.5 py-1 text-xs font-semibold text-[#173344] hover:bg-slate-50">地圖</a>
-          </div>
-        </div>
-      `).join('') || '<p class="text-sm text-slate-500">沒有符合篩選條件的地點。</p>';
-
-      $$('.append-btn').forEach((btn) => {
-        btn.onclick = () => {
-          const place = getPlaces(state.dest).find((x) => x.id === btn.dataset.id);
-          if (!place || !dayObj) return;
-          dayObj.stops.push({
-            uid: `add-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
-            time: place.time || '15:00',
-            name: place.name,
-            category: place.category,
-            rating: place.rating,
-            note: place.note
-          });
-          save();
-          renderItinerary();
-          renderPool();
-          showToast(`已將「${place.name}」加入 Day ${dayObj.day}`);
-        };
-      });
-
-      $$('.replace-sel').forEach((sel) => {
-        sel.onchange = () => {
-          if (sel.value === '') return;
-          const slotIdx = Number(sel.value);
-          const place = getPlaces(state.dest).find((x) => x.id === sel.dataset.id);
-          if (!place || !dayObj || !dayObj.stops[slotIdx]) return;
-          const oldName = dayObj.stops[slotIdx].name;
-          dayObj.stops[slotIdx] = {
-            uid: `rep-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
-            time: dayObj.stops[slotIdx].time,
-            name: place.name,
-            category: place.category,
-            rating: place.rating,
-            note: place.note
-          };
-          save();
-          renderItinerary();
-          renderPool();
-          showToast(`已將 Day ${dayObj.day}「${oldName}」替換為「${place.name}」`);
-        };
-      });
-    }
-
-    function renderRules() {
-      const country = $('#countrySelect').value;
-      const list = RULES_BY_COUNTRY[country] || [];
-      $('#rulesList').innerHTML = list.map((line, i) => `
-        <li class="flex items-start gap-2.5 rounded-xl bg-[#f3f7f7] px-3 py-2.5">
-          <span class="font-extrabold text-[#176b70]">0${i + 1}</span>
-          <span>${esc(line)}</span>
-        </li>
-      `).join('');
-    }
-
-    function renderImmigration() {
-      $('#immChecklist').innerHTML = IMMIGRATION_CHECKLIST.map((item) => {
-        const checked = !!state.immChecked[item.id];
-        return `
-          <label class="flex cursor-pointer items-start gap-3 py-2.5">
-            <input type="checkbox" data-imm="${item.id}" ${checked ? 'checked' : ''} class="mt-1 h-4 w-4 accent-[#176b70]">
-            <div>
-              <div class="text-sm font-bold ${checked ? 'text-slate-400 line-through' : 'text-[#173344]'}">${esc(item.label)}</div>
-              <div class="text-xs text-slate-500">${esc(item.sub)}</div>
-            </div>
-          </label>
-        `;
-      }).join('');
-
-      $$('#immChecklist input').forEach((cb) => {
-        cb.onchange = () => {
-          state.immChecked[cb.dataset.imm] = cb.checked;
-          save();
-          renderImmigration();
-        };
-      });
-
-      const done = IMMIGRATION_CHECKLIST.filter((x) => state.immChecked[x.id]).length;
-      $('#immCounter').textContent = `${done} / ${IMMIGRATION_CHECKLIST.length} 已完成`;
-    }
-
-    // 分頁切換
-    $$('.tab-btn').forEach((btn) => {
-      btn.onclick = () => {
-        const target = btn.dataset.panel;
-        $$('.tab-btn').forEach((b) => {
-          const isActive = b === btn;
-          b.className = `tab-btn rounded-xl px-3.5 py-2 text-sm transition ${isActive ? 'bg-white font-bold text-[#176b70] shadow-sm' : 'bg-white/15 font-semibold text-white hover:bg-white/25'}`;
-        });
-        $$('.panel').forEach((p) => p.classList.toggle('hidden', p.id !== `panel-${target}`));
-      };
+function buildItinerary(dest, days, style, wishes) {
+  const pool = getPlacesForDest(dest);
+  const out = [];
+  for (let d = 0; d < days; d++) {
+    const rotated = pool.map((_, i) => pool[(d + i) % pool.length]).slice(0, 3);
+    out.push({
+      day: d + 1,
+      stops: rotated.map((p, idx) => ({
+        uid: `${Date.now()}-${d}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+        time: p.time,
+        name: p.name,
+        category: p.category,
+        rating: p.rating,
+        area: p.area,
+        cost: p.cost,
+        note: d === 0 && idx === 0 && wishes ? `${p.area}｜需求：${wishes}` : p.area
+      }))
     });
+  }
+  return out;
+}
 
-    // 目的地與天數控制
-    $('#destSelect').onchange = () => {
-      state.dest = $('#destSelect').value;
-      $('#countrySelect').value = DEST_TO_COUNTRY[state.dest] || '日本';
-      generateItinerary(state.dest, state.days);
-      renderItinerary();
-      renderPool();
-      renderRules();
-    };
+function syncTargetDayOptions() {
+  const sel = $('#targetDay');
+  sel.innerHTML = state.itinerary.map(d => `<option value="${d.day}">第 ${d.day} 天</option>`).join('');
+}
 
-    $('#daysSelect').onchange = () => {
-      state.days = Number($('#daysSelect').value) || 3;
-      generateItinerary(state.dest, state.days);
-      renderItinerary();
-      renderPool();
-    };
+function renderItinerary() {
+  const { dest, days, budget, style, itinerary } = state;
+  $('#summary').textContent = `${dest}・${days} 天・${style}・每人預算 NT$${Number(budget).toLocaleString()}`;
+  syncTargetDayOptions();
 
-    $('#resetTripBtn').onclick = () => {
-      generateItinerary(state.dest, state.days);
-      renderItinerary();
-      renderPool();
-      showToast(`已重新排列 ${state.dest} ${state.days} 天行程`);
-    };
+  $('#daysout').innerHTML = itinerary.map((dayObj, dIdx) => `
+    <div class="day">
+      <div class="dayhead">
+        <strong>DAY ${dayObj.day} · ${esc(dest)}</strong>
+        <span class="pill">${esc(style)} · ${dayObj.stops.length} 站</span>
+      </div>
+      ${dayObj.stops.map((s, sIdx) => `
+        <div class="stop">
+          <div class="stop-main">
+            <span class="time">${esc(s.time)}</span>
+            <div>
+              <b>${esc(s.name)}</b>
+              <span class="star">★ ${Number(s.rating).toFixed(1)}</span>
+              <span class="pill">${esc(s.category)}</span>
+              <div class="muted">${esc(s.note)}</div>
+            </div>
+          </div>
+          <div class="stop-actions">
+            <a class="mini accent" href="${mapsUrl(s.name, dest)}" target="_blank" rel="noopener">Google Maps</a>
+            <button class="mini" onclick="moveStop(${dIdx},${sIdx},-1)" ${sIdx===0?'disabled':''}>↑</button>
+            <button class="mini" onclick="moveStop(${dIdx},${sIdx},1)" ${sIdx===dayObj.stops.length-1?'disabled':''}>↓</button>
+            <button class="mini danger" onclick="removeStop(${dIdx},${sIdx})">移除</button>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+  saveState();
+}
 
-    $('#catFilter').onchange = renderPool;
-    $('#ratingFilter').onchange = renderPool;
-    $('#poolTargetDay').onchange = renderPool;
-    $('#countrySelect').onchange = renderRules;
+function renderPlacePool() {
+  const dest = $('#dest').value;
+  const type = $('#placeType').value;
+  const minStar = parseFloat($('#minStar').value) || 0;
+  const list = getPlacesForDest(dest).filter(p => (type === 'all' || p.category === type) && p.rating >= minStar);
 
-    $('#addPlaceForm').onsubmit = (e) => {
-      e.preventDefault();
-      const name = $('#newName').value.trim();
-      if (!name) return;
-      const category = $('#newCat').value;
-      const rating = Math.min(5, Math.max(3, Number($('#newRating').value) || 4.5));
-      const note = $('#newNote').value.trim() || `${state.dest}・自訂地點`;
-      state.customPlaces[state.dest] = state.customPlaces[state.dest] || [];
-      state.customPlaces[state.dest].unshift({
-        id: 'custom-' + Date.now(),
-        name,
-        category,
-        rating,
-        time: '15:00',
-        note
-      });
-      $('#newName').value = '';
-      $('#newNote').value = '';
-      save();
-      renderPool();
-      showToast(`已新增「${name}」到高星清單`);
-    };
+  $('#placePool').innerHTML = list.map(p => `
+    <div class="place-card">
+      <div>
+        <div class="place-top">
+          <b>${esc(p.name)}</b>
+          <span class="star">★ ${Number(p.rating).toFixed(1)}</span>
+        </div>
+        <div class="small" style="margin-top:4px"><span class="pill">${esc(p.category)}</span> · ${esc(p.area)}</div>
+      </div>
+      <div class="place-actions">
+        <button class="mini accent" onclick="addPlaceToDay('${escJs(p.id)}','append')">加入該天</button>
+        <button class="mini" onclick="addPlaceToDay('${escJs(p.id)}','replace')">替換最後一站</button>
+        <a class="mini" href="${mapsUrl(p.name, dest)}" target="_blank" rel="noopener">地圖</a>
+      </div>
+    </div>
+  `).join('') || '<p class="muted">目前篩選條件下沒有符合的地點，請調低星級門檻。</p>';
+}
 
-    $('#copyBtn').onclick = async () => {
-      const text = state.itinerary.map((d) =>
-        `DAY ${d.day} (${state.dest})\n` +
-        d.stops.map((s) => `${s.time} ${s.name} [★${s.rating}] - ${mapsUrl(s.name, state.dest)}`).join('\n')
-      ).join('\n\n');
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        showToast('已複製行程與 Google Maps 連結');
-      } catch (_) {
-        showToast('複製失敗，請手動選取');
-      }
-    };
+window.addPlaceToDay = (placeId, mode) => {
+  const dest = state.dest;
+  const place = getPlacesForDest(dest).find(p => p.id === placeId);
+  if (!place || !state.itinerary.length) return;
+  const targetDayNum = parseInt($('#targetDay').value, 10) || 1;
+  const dayObj = state.itinerary.find(d => d.day === targetDayNum) || state.itinerary[0];
+  const newStop = {
+    uid: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    time: place.time || '15:00',
+    name: place.name,
+    category: place.category,
+    rating: place.rating,
+    area: place.area,
+    cost: place.cost || 0,
+    note: place.area
+  };
+  if (mode === 'replace' && dayObj.stops.length) {
+    dayObj.stops[dayObj.stops.length - 1] = newStop;
+  } else {
+    dayObj.stops.push(newStop);
+  }
+  renderItinerary();
+};
 
-    // 初始化
-    load();
-    $('#destSelect').value = state.dest;
-    $('#daysSelect').value = String(state.days);
-    $('#countrySelect').value = DEST_TO_COUNTRY[state.dest] || '日本';
-    if (!Array.isArray(state.itinerary) || state.itinerary.length !== state.days) {
-      generateItinerary(state.dest, state.days);
-    }
-    renderItinerary();
-    renderPool();
-    renderRules();
-    renderImmigration();
-  </script>
-</body>
-</html>
+window.moveStop = (dIdx, sIdx, delta) => {
+  const stops = state.itinerary[dIdx].stops;
+  const next = sIdx + delta;
+  if (next < 0 || next >= stops.length) return;
+  [stops[sIdx], stops[next]] = [stops[next], stops[sIdx]];
+  renderItinerary();
+};
+
+window.removeStop = (dIdx, sIdx) => {
+  state.itinerary[dIdx].stops.splice(sIdx, 1);
+  renderItinerary();
+};
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function escJs(s) { return String(s ?? '').replace(/['\\]/g, '\\$&'); }
+
+$$('.nav button').forEach(b => b.addEventListener('click', () => {
+  $$('.nav button').forEach(x => x.classList.toggle('active', x === b));
+  $$('.section').forEach(x => x.classList.toggle('active', x.id === b.dataset.tab));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}));
+
+$('#generate').onclick = () => {
+  const budget = +$('#budget').value;
+  if (!budget || budget < 1000) return alert('請輸入有效預算');
+  state.dest = $('#dest').value;
+  state.days = +$('#days').value;
+  state.budget = budget;
+  state.style = $('#style').value;
+  state.wishes = $('#wishes').value.trim();
+  state.itinerary = buildItinerary(state.dest, state.days, state.style, state.wishes);
+  renderItinerary();
+  renderPlacePool();
+};
+
+$('#dest').onchange = () => { state.dest = $('#dest').value; renderPlacePool(); };
+$('#placeType').onchange = renderPlacePool;
+$('#minStar').onchange = renderPlacePool;
+
+$('#addCustomPlace').onclick = () => {
+  const name = $('#customName').value.trim();
+  if (!name) return alert('請先輸入店名或景點名稱');
+  const dest = state.dest;
+  const rating = Math.min(5, Math.max(3, parseFloat($('#customRating').value) || 4.5));
+  const category = $('#customCat').value;
+  const area = $('#customArea').value.trim() || `${dest}・自訂地點`;
+  state.customPlaces[dest] = state.customPlaces[dest] || [];
+  state.customPlaces[dest].unshift({
+    id: 'custom-' + Date.now(),
+    name, category, rating, area, time: '15:00', cost: 400
+  });
+  $('#customName').value = '';
+  $('#customArea').value = '';
+  saveState();
+  renderPlacePool();
+};
+
+$('#copy').onclick = async () => {
+  const text = state.itinerary.map(d =>
+    `DAY ${d.day} (${state.dest})\n` +
+    d.stops.map(s => `${s.time} ${s.name} [★${s.rating}] - ${mapsUrl(s.name, state.dest)}`).join('\n')
+  ).join('\n\n');
+  try { await navigator.clipboard.writeText(text); alert('已複製含 Google Maps 連結的行程！'); }
+  catch (_) { prompt('複製以下行程：', text); }
+};
+
+function calc() {
+  const total = +$('#total').value || 0;
+  const items = $$('#costinputs input').map(i => ({ name: i.previousElementSibling.textContent, value: Math.max(0, +i.value || 0) }));
+  const sum = items.reduce((a, b) => a + b.value, 0);
+  const rate = total ? Math.round(sum / total * 100) : 0;
+  $('#spent').textContent = 'NT$' + sum.toLocaleString();
+  $('#rate').textContent = rate + '%';
+  $('#left').textContent = (sum > total ? '-' : '') + 'NT$' + Math.abs(total - sum).toLocaleString();
+  $('#bar').style.width = Math.min(rate, 100) + '%';
+  $('#budgetmsg').textContent = total === 0 ? '請輸入總預算。' : sum > total ? `⚠️ 超出預算 NT$${(sum - total).toLocaleString()}` : `✓ 尚有 NT$${(total - sum).toLocaleString()} 可運用`;
+  $('#breakdown').innerHTML = items.map(x => `<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px"><span>${x.name}</span><b>NT$${x.value.toLocaleString()}</b></div>`).join('');
+}
+$$('#costinputs input').forEach(i => i.addEventListener('input', calc));
+$('#total').addEventListener('input', calc);
+calc();
+
+function renderRules() {
+  const c = $('#country').value;
+  $('#rulesout').innerHTML = `<h3>${c}｜當地規範查核</h3>` + (RULES[c] || []).map((x, i) => `<div class="check"><b>0${i+1}</b><span>${x}</span></div>`).join('');
+}
+$('#rulesbtn').onclick = renderRules;
+
+function renderImmigration() {
+  $('#immList').innerHTML = IMM_ITEMS.map(it => {
+    const checked = !!state.immChecked[it.id];
+    return `<label class="check"><input type="checkbox" ${checked ? 'checked' : ''} data-imm="${it.id}"><div><b>${esc(it.title)}</b><div class="small">${esc(it.note)}</div></div></label>`;
+  }).join('');
+  $$('#immList input').forEach(cb => cb.onchange = () => {
+    state.immChecked[cb.dataset.imm] = cb.checked;
+    saveState();
+    updateImmProgress();
+  });
+  updateImmProgress();
+}
+function updateImmProgress() {
+  const done = IMM_ITEMS.filter(it => state.immChecked[it.id]).length;
+  $('#immProgress').textContent = `${done} / ${IMM_ITEMS.length} 已準備`;
+}
+
+let currentPack = [...BASE_PACK];
+function packRender() {
+  const done = $$('#packlist input:checked').length;
+  $('#progress').textContent = `${done} / ${currentPack.length} 已完成`;
+}
+$('#makepack').onclick = () => {
+  const n = +$('#packdays').value, c = $('#packdest').value;
+  currentPack = [...BASE_PACK];
+  if (n >= 7) currentPack.push('額外換洗衣物', '洗衣袋或折疊衣架');
+  if (['日本', '韓國'].includes(c)) currentPack.push('IC 交通卡／行動支付確認');
+  if (c === '法國') currentPack.push('歐規轉接插頭');
+  $('#packlist').innerHTML = currentPack.map(x => `<label class="check"><input type="checkbox"><span>${esc(x)}</span></label>`).join('');
+  $$('#packlist input').forEach(x => x.onchange = packRender);
+  packRender();
+};
+
+loadState();
+$('#dest').value = state.dest;
+$('#days').value = state.days;
+$('#budget').value = state.budget;
+$('#style').value = state.style;
+$('#wishes').value = state.wishes;
+if (!state.itinerary.length) state.itinerary = buildItinerary(state.dest, state.days, state.style, state.wishes);
+renderItinerary();
+renderPlacePool();
+renderRules();
+renderImmigration();
+$('#makepack').click();
+</script></body></html>
