@@ -687,22 +687,38 @@ button{cursor:pointer;touch-action:manipulation}
     return 2 * R * Math.asin(Math.sqrt(h));
   }
 
-  async function placesTextSearch(key, body) {
-    const data = await postJson('https://places.googleapis.com/v1/places:searchText',
-      {
-        'X-Goog-Api-Key': key,
-        'X-Goog-FieldMask': 'places.id,places.displayName,places.formattedAddress,places.googleMapsUri,places.location'
-      }, body);
-    return (data.places || []).map(p => ({
-      id: p.id,
-      title: (p.displayName && p.displayName.text) || '',
-      address: p.formattedAddress || '',
-      mapUrl: isHttps(p.googleMapsUri) ? p.googleMapsUri : '',
-      lat: p.location && p.location.latitude,
-      lng: p.location && p.location.longitude
-    })).filter(p => p.id && p.title);
+  async function placesTextSearch(key, body, maxPages = 1) {
+    const results = [];
+    const ids = new Set();
+    let token = '';
+    for (let page = 0; page < maxPages; page++) {
+      let data;
+      try {
+        data = await postJson('https://places.googleapis.com/v1/places:searchText',
+          {
+            'X-Goog-Api-Key': key,
+            'X-Goog-FieldMask': 'nextPageToken,places.id,places.displayName,places.formattedAddress,places.googleMapsUri,places.location'
+          }, { ...body, ...(token ? { pageToken: token } : {}) });
+      } catch (e) {
+        if (page === 0) throw e;
+        break;
+      }
+      for (const p of (data.places || [])) {
+        const title = (p.displayName && p.displayName.text) || '';
+        if (!p.id || !title || ids.has(p.id)) continue;
+        ids.add(p.id);
+        results.push({
+          id: p.id, title, address: p.formattedAddress || '',
+          mapUrl: isHttps(p.googleMapsUri) ? p.googleMapsUri : '',
+          lat: p.location && p.location.latitude,
+          lng: p.location && p.location.longitude
+        });
+      }
+      token = data.nextPageToken || '';
+      if (!token) break;
+    }
+    return results;
   }
-
 
   function placeToStop(p, slot, dayIdx) {
     return {
@@ -726,51 +742,56 @@ button{cursor:pointer;touch-action:manipulation}
 
   // 以 Google Places 為任意城市建立真實行程；同一天的地點以最近距離排序
   async function buildPlacesTrip(key, dest, days, style, wishes) {
-    const [pools, wishHits] = await Promise.all([
-      Promise.all(SLOT_KEYS.map(slot =>
-        placesTextSearch(key, { textQuery: placesQuery(slot, dest, style), languageCode: 'zh-TW', pageSize: 20 })
-          .then(list => list))),
-      Promise.all(wishes.slice(0, days).map(w =>
-        placesTextSearch(key, { textQuery: `${dest} ${w}`, languageCode: 'zh-TW', pageSize: 3 }).then(l => l[0] || null).catch(() => null)))
-    ]);
+    const searches = await Promise.allSettled(SLOT_KEYS.map(slot =>
+      placesTextSearch(key, { textQuery: placesQuery(slot, dest, style), languageCode: 'zh-TW', pageSize: 20 }, days > 1 ? 2 : 1)));
     const poolMap = {};
-    SLOT_KEYS.forEach((slot, i) => { poolMap[slot] = pools[i]; });
-
+    SLOT_KEYS.forEach((slot, i) => {
+      poolMap[slot] = searches[i].status === 'fulfilled' ? searches[i].value : [];
+    });
+    const wishHits = await Promise.all(wishes.slice(0, days).map(w =>
+      placesTextSearch(key, { textQuery: dest + ' ' + w, languageCode: 'zh-TW', pageSize: 3 })
+        .then(list => list[0] || null).catch(() => null)));
     const used = new Set();
-    wishHits.forEach(h => { if (h) used.add(h.id); });
-    const generic = getPool(dest);
+    const reserved = new Set(wishHits.filter(Boolean).map(p => p.id));
     const daysData = [];
+    const labels = { breakfast:'早餐', morning:'上午景點', lunch:'午餐', afternoon:'下午景點', dinner:'晚餐', night:'夜間活動' };
     let realCount = 0;
-
     for (let i = 0; i < days; i++) {
       const stops = {};
-      const anchorPlace = poolMap.morning.find(p => !used.has(p.id)) || null;
+      const anchorPlace = poolMap.morning.find(p => !used.has(p.id) && !reserved.has(p.id)) || null;
       if (anchorPlace) { used.add(anchorPlace.id); stops.morning = anchorPlace; }
-      const anchor = anchorPlace && anchorPlace.lat != null ? { lat: anchorPlace.lat, lng: anchorPlace.lng } : null;
-
+      const anchor = anchorPlace && anchorPlace.lat != null && anchorPlace.lng != null ? anchorPlace : null;
       ['breakfast', 'lunch', 'afternoon', 'dinner', 'night'].forEach(slot => {
-        if (slot === 'afternoon' && wishHits[i]) { stops.afternoon = wishHits[i]; return; }
-        const cands = poolMap[slot].filter(p => !used.has(p.id)).slice(0, 12);
-        if (!cands.length) return;
-        let best = cands[0];
-        if (anchor) {
-          best = cands.filter(p => p.lat != null).reduce((m, p) => (!m || haversine(anchor, p) < haversine(anchor, m) ? p : m), null) || cands[0];
+        if (slot === 'afternoon' && wishHits[i] && !used.has(wishHits[i].id)) {
+          stops[slot] = wishHits[i]; used.add(wishHits[i].id); return;
         }
-        used.add(best.id);
-        stops[slot] = best;
+        const candidates = poolMap[slot].filter(p => !used.has(p.id) && !reserved.has(p.id));
+        if (!candidates.length) return;
+        let best = candidates[0];
+        if (anchor) {
+          best = candidates.filter(p => p.lat != null && p.lng != null)
+            .reduce((m, p) => (!m || haversine(anchor, p) < haversine(anchor, m) ? p : m), null) || best;
+        }
+        used.add(best.id); stops[slot] = best;
       });
-
       daysData.push(SLOT_KEYS.map(slot => {
         if (stops[slot]) {
           realCount++;
           const st = placeToStop(stops[slot], slot, i);
-          if (slot === 'afternoon' && wishHits[i]) { st.star = true; st.desc = `你的許願清單｜${st.desc}`; }
+          if (slot === 'afternoon' && stops[slot] === wishHits[i]) {
+            st.star = true; st.desc = '你的許願清單｜' + st.desc;
+          }
           return st;
         }
-        return genericStop(slot, i, dest, style, generic);
+        return {
+          id: 'd' + i + '-' + slot, time: SLOT_META[slot].time, type: SLOT_META[slot].type,
+          title: '待選地點（' + labels[slot] + '）',
+          desc: '搜尋結果不足，請編輯此項目或稍後重新產生。',
+          generic: true, pending: true
+        };
       }));
     }
-    return { daysData, realCount };
+    return { daysData, realCount, failedSearches: searches.filter(r => r.status === 'rejected').length };
   }
 
   function buildBuiltinTrip(city, dest, days, style, wishes) {
@@ -800,6 +821,7 @@ button{cursor:pointer;touch-action:manipulation}
   }
 
   function dayRouteUrl(stops, dest) {
+    stops = stops.filter(s => !s.pending);
     if (stops.length < 2) return '';
     const q = s => (s.real && s.address ? `${s.title} ${s.address}` : `${s.title} ${dest}`);
     const list = stops.map(q);
@@ -833,21 +855,25 @@ button{cursor:pointer;touch-action:manipulation}
     let daysData = null, mode = 'generic', note = '';
     try {
 
-      if (location.protocol!=='file:') {
-        try {
-          const result=await appApi('generate-ai',{settings:{dest,days,style,budget,wishesRaw}});
-          if (result.available) { daysData=result.daysData; mode='ai'; }
-        } catch(e) { note='AI 服務暫時無法使用，已改用其他來源。'; }
-      }
-      if (placesKey && !daysData) {
+      if (placesKey) {
         try { sessionStorage.setItem('gat_places_key', placesKey); } catch (e) { /* 忽略 */ }
         try {
           const r = await buildPlacesTrip(placesKey, dest, days, style, wishes);
-          if (r.realCount > 0) { daysData = r.daysData; mode = 'places'; }
-          else note = '查無符合的真實地點，已改用其他來源。';
+          if (r.realCount > 0) {
+            daysData = r.daysData; mode = 'places';
+            const missing = days * SLOT_KEYS.length - r.realCount;
+            if (missing) note = '有 ' + missing + ' 個時段尚待選擇地點。';
+            if (r.failedSearches) note += ' 部分搜尋暫時失敗。';
+          } else note = 'Google Places 未取得地點，已改用其他來源。';
         } catch (e) {
-          note = `Google Places 查詢失敗（${e.message}），已改用其他來源。`;
+          note = 'Google Places 查詢失敗，已改用其他來源。';
         }
+      }
+      if (!daysData && location.protocol !== 'file:') {
+        try {
+          const result = await appApi('generate-ai', { settings: { dest, days, style, budget, wishesRaw } });
+          if (result.available) { daysData = result.daysData; mode = 'ai'; }
+        } catch (e) { note += ' AI 服務暫時無法使用。'; }
       }
       if (!daysData && cityKey) {
         daysData = buildBuiltinTrip(REAL_CITIES[cityKey], dest, days, style, wishes);
@@ -924,10 +950,10 @@ button{cursor:pointer;touch-action:manipulation}
                 <div class="stop-title">
                   <span>${esc(s.title)}</span>
                   <span class="pill ${s.type}">${s.type === 'food' ? '餐飲' : '景點'}</span>
-                  ${s.real ? '<span class="pill ok">真實地點</span>' : s.generic ? '<span class="pill">示意</span>' : ''}
+                  ${s.real ? '<span class="pill ok">真實地點</span>' : s.pending ? '<span class="pill">待選</span>' : s.generic ? '<span class="pill">示意</span>' : ''}
                             </div>
                 <div class="small" style="margin-top:3px">${esc(s.desc)}</div>
-                <a class="map-link" href="${esc(stopMapUrl(s, dest))}" target="_blank" rel="noopener noreferrer">📍 在 Google Maps 查看地點</a>
+                ${s.pending ? '' : `<a class="map-link" href="${esc(stopMapUrl(s, dest))}" target="_blank" rel="noopener noreferrer">📍 在 Google Maps 查看地點</a>`}
               </div>
               <div class="stop-actions">
                 <button type="button" class="outline" style="padding:5px 9px;font-size:12px" data-action="edit-stop" data-day="${di}" data-id="${esc(s.id)}">編輯</button>
@@ -1297,6 +1323,7 @@ button{cursor:pointer;touch-action:manipulation}
       if (op.type==='delete') day.splice(i,1);
       else if (op.type==='edit') {
         const s=day[i];
+        if (s.pending) { delete s.pending; s.generic=true; s.desc='手動修改的行程。'; }
         if (s.title!==op.title) { delete s.mapUrl; s.real=false; s.generic=true; s.desc='手動修改的行程。'; }
         s.title=op.title; s.time=op.time; s.type=op.kind;
       } else return false;
@@ -1375,7 +1402,7 @@ button{cursor:pointer;touch-action:manipulation}
     if (!stop) return;
     editingStop={day,id};
     $('#addDaySelect').value=String(day); $('#addTime').value=stop.time;
-    $('#addType').value=stop.type; $('#addTitle').value=stop.title;
+    $('#addType').value=stop.type; $('#addTitle').value=stop.pending ? '' : stop.title;
     $('[data-action="add-stop"]').textContent='儲存節點修改';
     $('#cancelEdit').hidden=false;
     $('#addDaySelect').disabled=true;
