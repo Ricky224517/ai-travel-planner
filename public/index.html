@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Global AI Travel 全球 AI 智慧旅遊平台互動版">
-<title>Global AI Travel｜智慧旅遊規劃</title>
+<meta name="description" content="Easy Travel AI APP 智慧旅遊規劃平台">
+<title>Easy Travel AI APP｜智慧旅遊規劃</title>
 <style>
 :root{
   --ink:#173344;--teal:#176b70;--teal2:#23978b;--bg:#f3f7f7;
@@ -157,28 +157,182 @@ button{cursor:pointer;touch-action:manipulation}
   .panel{padding:16px}
   .nav{margin:0 -14px;padding:12px 14px}
 }
+/* Easy Travel visual theme */
+:root{
+  --ink:#18334a;--teal:#176e70;--teal2:#16867e;--bg:#f2f6f5;
+  --card:#fff;--muted:#526a78;--line:#d8e5e4;--gold:#df9d50;
+  --ok:#16794f;--ok-bg:#e8f7ef;--warn:#885700;--warn-bg:#fff4d8;
+  --bad:#b42318;--bad-bg:#feeceb;
+  --shadow:0 12px 34px rgba(24,51,74,.075);
+}
+html{scroll-behavior:smooth}
+body{
+  background-color:var(--bg);
+  background-image:radial-gradient(ellipse at 6% 0%,#dceee9 0,transparent 40%),radial-gradient(ellipse at 100% 20%,#e2ebf3 0,transparent 38%);
+  background-attachment:fixed;
+  font-family:Inter,"Noto Sans TC","Microsoft JhengHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  line-height:1.55;
+}
+[hidden]{display:none!important}
+.wrap{max-width:1190px;padding:28px 30px 16px}
+.hero{
+  isolation:isolate;display:grid;grid-template-columns:minmax(0,1.22fr) minmax(250px,.78fr);
+  align-items:center;gap:12px;min-height:286px;padding:34px 38px;
+  border-radius:28px;background:linear-gradient(115deg,#132d43 0%,#14565e 58%,#19877d 100%);
+  box-shadow:0 18px 42px rgba(20,62,73,.2);
+}
+.hero:after{content:none}
+.hero:before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.14;
+  background-image:repeating-radial-gradient(ellipse at 95% 130%,transparent 0 19px,#b1e4d5 20px 21px,transparent 22px 34px);
+}
+.hero-copy{position:relative;z-index:1}
+.brand{
+  display:inline-flex;align-items:center;gap:9px;font-size:11px;letter-spacing:2px;
+  font-weight:800;color:#b9e9dd;opacity:1;
+}
+.brand-mark{
+  display:grid;place-items:center;width:32px;height:32px;border-radius:10px;
+  background:#ffffff20;border:1px solid #ffffff42;color:#d1fff0;
+}
+.brand-mark svg{width:21px;height:21px}
+.hero h1{font-size:clamp(30px,4.5vw,56px);letter-spacing:-.045em;line-height:1.08;margin:16px 0 8px;color:#fff}
+.hero .hero-tagline{font-size:clamp(17px,2.1vw,24px);font-weight:700;color:#d9fff0;margin:0 0 8px;line-height:1.4}
+.hero p{font-size:14px;line-height:1.75;color:#d9e9e9;max-width:620px}
+.hero-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:17px}
+.tag{margin:0;padding:5px 11px;font-size:12px;background:#ffffff14;border-color:#ffffff37;color:#f0fffa}
+.hero-art{width:100%;max-width:430px;justify-self:end;display:block;overflow:visible}
+.nav{
+  gap:8px;padding:16px 0;background:#f2f6f5f2;backdrop-filter:blur(12px);
+  position:sticky;top:0;z-index:20;
+}
+.nav button{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:11px 17px;border-radius:14px;background:#ffffffed;color:var(--ink);
+  border-color:var(--line);box-shadow:0 3px 9px #18334a08;
+}
+.nav button svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.nav button:hover{border-color:var(--teal2)}
+.nav button.active{background:#174f58;border-color:#174f58;box-shadow:0 6px 16px #174f5830}
+.panel{
+  border-radius:22px;padding:clamp(19px,3vw,30px);margin-bottom:18px;
+  border:1px solid #d9e6e3;box-shadow:var(--shadow);
+}
+.eyebrow{display:flex;align-items:center;gap:8px;color:var(--teal);font-size:11px;letter-spacing:1.8px}
+.eyebrow:before{content:"";width:20px;height:3px;border-radius:9px;background:var(--teal2)}
+.h2{font-size:clamp(22px,3vw,31px);letter-spacing:-.035em;line-height:1.3;margin:7px 0 9px}
+.h3{font-size:18px;letter-spacing:-.02em}
+.muted{color:var(--muted);line-height:1.75}
+.small{color:var(--muted);line-height:1.6}
+.grid,.grid-3,.cards{gap:16px}
+.field{min-width:0}
+.field label{font-size:14px;margin-bottom:7px}
+.field input,.field select,.field textarea{
+  min-height:46px;border-radius:12px;background:#f7faf9;border-color:#cfdfdc;
+  padding:11px 13px;transition:border-color .16s,box-shadow .16s,background .16s;
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+  border-color:var(--teal2);box-shadow:0 0 0 3px #16867e20;background:#fff;
+}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #4a9d9b;outline-offset:3px}
+.field textarea{min-height:92px}
+.chips{gap:7px;margin-top:9px}
+.chip{padding:6px 12px;background:#edf6f2;color:#21635e;border-color:#d3e6df}
+.chip:hover{background:#dff0e9}
+.primary,.outline{min-height:44px;border-radius:12px}
+.primary{background:linear-gradient(105deg,#176e70,#14766e);border-color:#176e70;box-shadow:0 5px 12px #176e7024}
+.outline{border-color:#ccddda;background:#fff}
+.outline:hover{background:#edf6f2;border-color:#9abfb7}
+.day,.feature,.rule-card,.guide-sec{border-radius:16px;border-color:var(--line)}
+.day{background:#f8fbfa;padding:18px}
+.trip-box,.settle-box,.guide-banner,.engine-box{border-radius:16px;background:#f0f8f4;border-color:#c7dfd6}
+.costbox{background:linear-gradient(145deg,#f4faf7,#eef5f5);border-color:#d8e7e2;border-radius:15px}
+.costbox strong{font-variant-numeric:tabular-nums;color:#155b60}
+.feature{box-shadow:0 5px 16px #18334a0a}
+.notice{background:#fff5e5;border-color:#ecd8b7;border-radius:15px;color:#75511f}
+.foot{padding:23px 8px 28px;color:var(--muted)}
+.toast{border-radius:15px}
+@media(max-width:760px){
+  .wrap{padding:14px}
+  .hero{grid-template-columns:1fr;padding:24px 22px 14px;gap:0;border-radius:23px}
+  .hero-art{max-width:290px;max-height:150px;justify-self:center;margin-top:4px}
+  .hero h1{margin-top:12px}
+  .hero-tags{margin-top:12px}
+  .nav{margin:0 -14px;padding:12px 14px;background:#f2f6f5ed;backdrop-filter:blur(12px)}
+  .nav button{padding:9px 12px;font-size:13px}
+  .panel{padding:17px;border-radius:18px}
+  .stop{flex-wrap:wrap}
+  .stop-actions{margin-left:auto}
+}
+@media(max-width:480px){
+  .grid,.grid-3,.cards{grid-template-columns:1fr}
+  .costs{grid-template-columns:1fr}
+  .btn-row .primary,.btn-row .outline{min-width:120px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+
 </style>
 </head>
 <body>
 <main class="wrap">
   <header class="hero">
-    <div class="brand">GLOBAL AI TRAVEL</div>
-    <h1>下一趟旅行，交給 AI 規劃。</h1>
-    <p>從自由輸入目的地與每日不重複行程，到 AI 預算預測、好友記帳自動分帳、當地規範提醒與智慧行李清單，一次搞定你的整趟旅程。</p>
-    <div>
-      <span class="tag">✦ 每日不重複行程</span>
-      <span class="tag">🗺 個人行程規劃</span>
-      <span class="tag">💰 AI 預測與分帳</span>
-      <span class="tag">🛡 當地規範提醒</span>
+    <div class="hero-copy">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.8 8.2-2.1 5.5-5.5 2.1 2.1-5.5z"/></svg>
+        </span>
+        TRAVEL COMPANION
+      </div>
+      <h1>Easy Travel AI APP</h1>
+      <p class="hero-tagline">下一趟旅行，輕鬆規劃。</p>
+      <p>整合行程安排、預算分析、行李清單與當地規範提醒，陪你準備每一段旅程。</p>
+      <div class="hero-tags">
+        <span class="tag">✦ AI 行程</span>
+        <span class="tag">地圖探索</span>
+        <span class="tag">預算分帳</span>
+        <span class="tag">行李提醒</span>
+      </div>
     </div>
+    <svg class="hero-art" viewBox="0 0 420 268" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="mapPaper" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#e5f5e9"/><stop offset="1" stop-color="#a8d6c8"/></linearGradient>
+        <linearGradient id="mapFold" x1="0" x2="1"><stop stop-color="#95c9b9"/><stop offset="1" stop-color="#d2eadd"/></linearGradient>
+        <filter id="mapShadow" x="-25%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="10"/></filter>
+        <clipPath id="mapClip"><path d="M35 73 142 48 255 79 374 45 389 191 268 225 155 194 50 219Z"/></clipPath>
+      </defs>
+      <ellipse cx="215" cy="231" rx="157" ry="15" fill="#092c38" opacity=".36" filter="url(#mapShadow)"/>
+      <path d="M35 73 142 48 255 79 374 45 389 191 268 225 155 194 50 219Z" fill="url(#mapPaper)" stroke="#e2fff1" stroke-width="2" stroke-linejoin="round"/>
+      <g clip-path="url(#mapClip)">
+        <path d="M142 48 255 79 268 225 155 194Z" fill="url(#mapFold)" opacity=".78"/>
+        <path d="M-5 150 Q75 110 112 139T194 124 282 104 410 80" fill="none" stroke="#75b9bb" stroke-width="19" opacity=".72"/>
+        <g fill="none" stroke="#76a99b" stroke-width="1.2" opacity=".67">
+          <path d="M18 97Q72 75 100 95T164 90 220 96 277 91 332 65 399 61"/>
+          <path d="M11 106Q70 84 98 104T165 101 218 107 281 101 337 77 405 73"/>
+          <path d="M8 116Q68 95 96 114T165 113 219 119 285 113 341 89 410 85"/>
+          <path d="M25 178Q68 148 104 165T172 152 230 165 294 145 345 127 411 119"/>
+          <path d="M29 189Q70 159 105 177T174 164 231 177 297 157 350 139 415 131"/>
+          <path d="M32 200Q73 170 107 189T175 176 233 189 300 169 355 151 418 143"/>
+          <path d="M62 60Q90 86 86 121T116 209M185 54Q171 90 195 123T207 208M307 52Q286 84 312 119T334 207"/>
+        </g>
+        <path d="M71 170 C111 153 112 104 153 109 S207 176 244 143 S292 88 347 91" fill="none" stroke="#236b68" stroke-width="3.5" stroke-dasharray="6 7" stroke-linecap="round"/>
+      </g>
+      <g transform="translate(70 151)"><path d="M0 0c-10 0-17-7-17-17a17 17 0 1 1 34 0C17-7 9 1 0 12-9 1-17-7-17-17" fill="#e89457" stroke="#fff4db" stroke-width="2"/><circle cy="-17" r="5.5" fill="#fff4db"/></g>
+      <g transform="translate(347 80)"><path d="M0 0c-10 0-17-7-17-17a17 17 0 1 1 34 0C17-7 9 1 0 12-9 1-17-7-17-17" fill="#216a67" stroke="#e6fff0" stroke-width="2"/><circle cy="-17" r="5.5" fill="#d5f7e7"/></g>
+      <g transform="translate(218 27) rotate(-12)" fill="#f4fff9">
+        <path d="M-24 2 2-3 20-15Q24-18 26-15L15-3 29-2Q34-1 34 2L13 5 0 18-4 18 2 5-12 6-19 11-22 11-19 5Z"/>
+      </g>
+      <path d="M163 37q20-13 39-10" stroke="#a5e1d4" stroke-width="2" stroke-dasharray="4 6" fill="none" stroke-linecap="round"/>
+    </svg>
   </header>
 
   <nav class="nav" aria-label="網站功能">
-    <button class="active" data-action="tab" data-tab="plan">✈ 行程規劃</button>
-    <button data-action="tab" data-tab="budget">預算分析</button>
-    <button data-action="tab" data-tab="rules">當地規範</button>
-    <button data-action="tab" data-tab="packing">行李清單</button>
-    <button data-action="tab" data-tab="discover">旅遊推薦</button>
+    <button class="active" data-action="tab" data-tab="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 18-8-8 18-2-8-8-2z"/><path d="m11 13 10-10"/></svg>行程規劃</button>
+    <button data-action="tab" data-tab="budget"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2M6 6l10-3"/></svg>預算分析</button>
+    <button data-action="tab" data-tab="rules"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-5"/></svg>當地規範</button>
+    <button data-action="tab" data-tab="packing"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="14" rx="3"/><path d="M9 7V5a3 3 0 0 1 6 0v2M9 11v6M15 11v6"/></svg>行李清單</button>
+    <button data-action="tab" data-tab="discover"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.2 5.8L8 16l2.2-5.8z"/></svg>旅遊推薦</button>
   </nav>
 
   <!-- 1. 行程規劃 -->
@@ -239,7 +393,7 @@ button{cursor:pointer;touch-action:manipulation}
 
       <button type="button" class="primary" data-action="generate-trip">自動產生行程</button>
       <p class="small" id="aiStatus" style="margin-top:8px">正在確認 AI 生成設定。</p>
-      <p class="small" style="margin-top:8px">東京、大阪、首爾、巴黎、台北、曼谷使用內建地點。其他城市使用示意行程，也可手動新增地點。</p>
+      <p class="small" style="margin-top:8px">可選用 Google Places 搜尋真實地點；未使用時將依可用資料產生行程。</p>
       <details style="margin-top:10px"><summary>選填 Google Places 地點搜尋</summary>
         <div class="field" style="margin-top:8px"><label for="recApiKey">Places API Key</label><input id="recApiKey" type="password" autocomplete="off" placeholder="選填"></div>
         <p class="small">填入後可搜尋地點並依距離安排。留空時使用內建或示意資料。</p>
@@ -456,7 +610,7 @@ button{cursor:pointer;touch-action:manipulation}
   </section>
 
   <footer class="foot">
-    GLOBAL AI TRAVEL · 輕量極速互動版（單一事件委派架構）<br>
+    EASY TRAVEL AI APP · 智慧旅遊規劃<br>
     僅供概念展示與規劃參考，不提供即時訂票、付款或官方法律判定。
   </footer>
 </main>
